@@ -22,7 +22,6 @@ import { verifyToken } from "./middleware/auth.js";
 import deliveryPricesRouter from "./routes/Deliveryprices.routes.js";
 import bannerRouter from "./routes/banner.routes.js";
 import collectionRouter from "./routes/collection.routes.js";
-// import mailRouter from "./routes/mail.routes.js";
 import productRouter from "./routes/product.routes.js";
 import authRouter from "./routes/user.routes.js";
 import checkRouter from "./routes/status.routes.js";
@@ -32,7 +31,7 @@ dotenv.config();
 /* CONFIGURATIONS */
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-dotenv.config();
+
 const app = express();
 app.use(express.json());
 app.use(helmet());
@@ -41,24 +40,6 @@ app.use(morgan("common"));
 app.use(bodyParser.json({ limit: "30mb", extended: true }));
 app.use(bodyParser.urlencoded({ limit: "30mb", extended: true }));
 
-// var whitelist = [
-//   "http://localhost:3000",
-//   "http://localhost:3000/",
-//   "http://www.localhost:3000",
-//   "http://www.localhost:3000/",
-//   "http://172.20.10.9:3000",
-//   "http://www.172.20.10.9:3000",
-// ];
-// var corsOptions = {
-//   origin: function (origin, callback) {
-//     if (whitelist.indexOf(origin) !== -1) {
-//       callback(null, true);
-//     } else {
-//       callback(new Error("Not allowed by CORS"));
-//     }
-//   },
-// };
-// app.use(cors(corsOptions));
 app.use(cors());
 app.use("/assets", express.static(path.join(__dirname, "public/assets")));
 
@@ -109,7 +90,6 @@ app.patch(
 // ROUTES
 app.use("/api/product", productRouter);
 app.use("/api/collection", collectionRouter);
-// app.use("/api/mail", mailRouter);
 app.use("/api/banner", bannerRouter);
 app.use("/auth", authRouter);
 app.use("/api/delivery-prices", deliveryPricesRouter);
