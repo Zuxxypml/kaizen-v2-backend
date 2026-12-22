@@ -41,6 +41,11 @@ app.use(bodyParser.json({ limit: "30mb", extended: true }));
 app.use(bodyParser.urlencoded({ limit: "30mb", extended: true }));
 
 app.use(cors());
+// Public product reads are cacheable: instant repeat loads, background revalidate.
+app.use("/api/product", (req, res, next) => {
+  if (req.method === "GET") res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
+  next();
+});
 app.use("/assets", express.static(path.join(__dirname, "public/assets")));
 
 // Configure Cloudinary
@@ -97,16 +102,15 @@ app.use("/api/check", checkRouter);
 app.use("/api/webhook/", webHookRouter);
 
 /* MONGOOSE SETUP */
-const PORT = 6001 || process.env.PORT;
+const PORT = process.env.PORT || 6001;
 
+// Listen immediately so cold starts answer fast; mongoose buffers queries
+// until the connection lands instead of blocking the port.
+app.listen(PORT, () => console.log(`Server Port: ${PORT}`));
 mongoose
   .connect(process.env.MONGO_URL, {
     useNewUrlParser: true,
     useUnifiedTopology: true,
   })
-  .then(() => {
-    app.listen(PORT, () => console.log(`Server Port: ${PORT}`));
-
-    console.log("Database Connected and Server Successfully Started");
-  })
+  .then(() => console.log("Database Connected"))
   .catch((error) => console.log(`${error} did not connect`));
