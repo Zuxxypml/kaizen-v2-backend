@@ -48,6 +48,7 @@ app.use(bodyParser.urlencoded({ limit: "30mb", extended: true }));
 const allowedOrigins = [
   "https://www.kaizenbrand.ng",
   "https://kaizenbrand.ng",
+  "https://admin.kaizenbrand.ng",
   "https://stylrr.kaizenbrand.ng",
   "http://localhost:3000",
 ];
