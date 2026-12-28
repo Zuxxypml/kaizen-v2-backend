@@ -41,25 +41,27 @@ app.use(morgan("common"));
 app.use(bodyParser.json({ limit: "30mb", extended: true }));
 app.use(bodyParser.urlencoded({ limit: "30mb", extended: true }));
 
-// var whitelist = [
-//   "http://localhost:3000",
-//   "http://localhost:3000/",
-//   "http://www.localhost:3000",
-//   "http://www.localhost:3000/",
-//   "http://172.20.10.9:3000",
-//   "http://www.172.20.10.9:3000",
-// ];
-// var corsOptions = {
-//   origin: function (origin, callback) {
-//     if (whitelist.indexOf(origin) !== -1) {
-//       callback(null, true);
-//     } else {
-//       callback(new Error("Not allowed by CORS"));
-//     }
-//   },
-// };
-// app.use(cors(corsOptions));
-app.use(cors());
+// CORS: only Kaizen's own origins may call this API from a browser.
+// Requests with no Origin (Paystack webhook, curl, server-to-server)
+// are not browser requests and are allowed through; the webhook is
+// protected by its Paystack signature check.
+const allowedOrigins = [
+  "https://www.kaizenbrand.ng",
+  "https://kaizenbrand.ng",
+  "https://stylrr.kaizenbrand.ng",
+  "http://localhost:3000",
+];
+const corsOptions = {
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.indexOf(origin) !== -1) {
+      callback(null, true);
+    } else {
+      callback(null, false);
+    }
+  },
+  methods: ["GET", "HEAD", "POST", "PATCH", "DELETE", "OPTIONS"],
+};
+app.use(cors(corsOptions));
 app.use("/assets", express.static(path.join(__dirname, "public/assets")));
 
 // Configure Cloudinary
