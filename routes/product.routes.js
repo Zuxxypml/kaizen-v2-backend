@@ -16,5 +16,5 @@ productRouter
   .delete(verifyToken, handleDeleteProduct);
 productRouter
   .route("/patch/:productID")
-  .patch(handleAddOrRemoveProductInBestSelling);
+  .patch(verifyToken, handleAddOrRemoveProductInBestSelling);
 export default productRouter;
